@@ -1,0 +1,24 @@
+name: Assemble verified LingSnap packages
+on:
+  push:
+    branches: [lingsnap-download]
+permissions:
+  contents: write
+jobs:
+  assemble:
+    if: github.repository == 'Albert-M12/t3code' && github.ref == 'refs/heads/lingsnap-download' && github.event.before == 'fa221c31452ee138e3f15b7d4d3473ab0bbb2e63'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Join the published files, check both digests and publish to the download branch
+        run: |
+          set -euo pipefail
+          cat parts/LingSnap-1.0.1.apk.0{0,1,2} > LingSnap-1.0.1.apk
+          cat parts/LingSnap-1.0.1-source.zip.0{0,1} > LingSnap-1.0.1-source.zip
+          echo 'ec002ae75b32a8edeb22f6e31c2e47ac3b07d8506edcfb94c602027796353f13  LingSnap-1.0.1.apk' | sha256sum --check
+          echo '2b4961738fa5120c8f344c18f302151edad9037a0183732f0b51cb0e267e67d4  LingSnap-1.0.1-source.zip' | sha256sum --check
+          git add LingSnap-1.0.1.apk LingSnap-1.0.1-source.zip
+          git rm -- parts/LingSnap-1.0.1.apk.0{0,1,2} parts/LingSnap-1.0.1-source.zip.0{0,1}
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish verified LingSnap 1.0.1 APK and corresponding source'
+          git push origin HEAD:refs/heads/lingsnap-download
